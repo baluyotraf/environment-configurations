@@ -1,0 +1,260 @@
+# yaml-language-server: $schema=config.schema.yaml
+# Which-key hierarchy: the submenu keys (w, p, b, s, C) are which-key's own. Every leaf key is the
+# default tmux prefix key for that action, so `prefix \ w %` teaches `prefix %`.
+command_alias_start_index: 200
+keybindings:
+  # root_table: C-Space
+  prefix_table: '\\\\'
+title:
+  style: align=centre,bold
+  prefix: tmux
+  prefix_style: fg=green,align=centre,bold
+position:
+  x: R
+  y: P
+custom_variables:
+  - name: log_info
+    value: '#[fg=green,italics] [info]#[default]#[italics]'
+macros:
+  - name: reload-config
+    commands:
+      - display "#{log_info} Loading config... "
+      - source-file $HOME/.tmux.conf
+      - display -p "\n\n... Press ENTER to continue"
+items:
+  - name: Run
+    key: ':'
+    command: command-prompt
+  - name: Last window
+    key: l
+    command: last-window
+  - name: Last pane
+    key: ';'
+    command: last-pane
+  - name: Copy mode
+    key: '['
+    command: copy-mode
+  - name: List buffers
+    key: '#'
+    command: list-buffers
+  - separator: true
+  - name: +Windows
+    key: w
+    menu:
+      - name: Last
+        key: l
+        command: last-window
+      - name: Choose
+        key: w
+        command: choose-tree -Zw
+      - name: Previous
+        key: p
+        command: previous-window
+      - name: Next
+        key: n
+        command: next-window
+      - name: New
+        key: c
+        command: new-window
+      - separator: true
+      - name: Next layout
+        key: space
+        command: next-layout
+        transient: true
+      - name: +Layout
+        key: L
+        menu:
+          - name: Horizontal
+            key: M-1
+            command: select-layout even-horizontal
+          - name: Vertical
+            key: M-2
+            command: select-layout even-vertical
+          - name: Horizontal main
+            key: M-3
+            command: select-layout main-horizontal
+          - name: Vertical main
+            key: M-4
+            command: select-layout main-vertical
+          - name: Tiled
+            key: M-5
+            command: select-layout tiled
+      - name: Split horizontal
+        key: '%'
+        command: split-window -h
+      - name: Split vertical
+        key: '\"'
+        command: split-window
+      - name: Rotate
+        key: C-o
+        command: rotate-window
+        transient: true
+      - name: Rotate reverse
+        key: M-o
+        command: rotate-window -D
+        transient: true
+      - separator: true
+      - name: Rename
+        key: ','
+        command: 'command-prompt -p "Rename window:" -I "#W" "rename-window -- \\"%%\\""'
+      - name: Kill
+        key: '&'
+        command: 'confirm-before -p "kill-window #W? (y/n)" kill-window'
+  - name: +Panes
+    key: p
+    menu:
+      - name: Last
+        key: ';'
+        command: last-pane
+      - name: Next
+        key: o
+        command: select-pane -t :.+
+      - name: Choose
+        key: q
+        command: display-panes -d 0
+      - separator: true
+      - name: Left
+        key: Left
+        command: select-pane -L
+      - name: Down
+        key: Down
+        command: select-pane -D
+      - name: Up
+        key: Up
+        command: select-pane -U
+      - name: Right
+        key: Right
+        command: select-pane -R
+      - separator: true
+      - name: Zoom
+        key: z
+        command: resize-pane -Z
+      - name: +Resize
+        key: r
+        menu:
+          - name: Left
+            key: C-Left
+            command: resize-pane -L
+            transient: true
+          - name: Down
+            key: C-Down
+            command: resize-pane -D
+            transient: true
+          - name: Up
+            key: C-Up
+            command: resize-pane -U
+            transient: true
+          - name: Right
+            key: C-Right
+            command: resize-pane -R
+            transient: true
+          - name: Left more
+            key: M-Left
+            command: resize-pane -L 5
+            transient: true
+          - name: Down more
+            key: M-Down
+            command: resize-pane -D 5
+            transient: true
+          - name: Up more
+            key: M-Up
+            command: resize-pane -U 5
+            transient: true
+          - name: Right more
+            key: M-Right
+            command: resize-pane -R 5
+            transient: true
+      - name: Swap up
+        key: '{'
+        command: swap-pane -U
+      - name: Swap down
+        key: '}'
+        command: swap-pane -D
+      - name: Break
+        key: '!'
+        command: break-pane
+      - separator: true
+      - name: Mark
+        key: m
+        command: select-pane -m
+      - name: Unmark
+        key: M
+        command: select-pane -M
+      - name: Kill
+        key: x
+        command: 'confirm-before -p "kill-pane #P? (y/n)" kill-pane'
+  - name: +Buffers
+    key: b
+    menu:
+      - name: Choose
+        key: '='
+        command: choose-buffer -Z
+      - name: List
+        key: '#'
+        command: list-buffers
+      - name: Paste
+        key: ']'
+        command: paste-buffer -p
+  - name: +Sessions
+    key: s
+    menu:
+      - name: Choose
+        key: s
+        command: choose-tree -Zs
+      - name: Rename
+        key: '$'
+        command: 'command-prompt -p "Rename session:" -I "#S" "rename-session -- \\"%%\\""'
+  - name: +Client
+    key: C
+    menu:
+      - name: Choose
+        key: D
+        command: choose-client -Z
+      - name: Last
+        key: L
+        command: switch-client -l
+      - name: Previous
+        key: (
+        command: switch-client -p
+      - name: Next
+        key: )
+        command: switch-client -n
+      - separator: true
+      - name: Refresh
+        key: r
+        command: refresh-client
+      - name: +Plugins
+        key: P
+        menu:
+          - name: Install
+            key: I
+            command: run-shell /opt/homebrew/opt/tpm/share/tpm/bindings/install_plugins
+          - name: Update
+            key: U
+            command: run-shell /opt/homebrew/opt/tpm/share/tpm/bindings/update_plugins
+          - name: Clean
+            key: M-u
+            command: run-shell /opt/homebrew/opt/tpm/share/tpm/bindings/clean_plugins
+      - name: Detach
+        key: d
+        command: detach-client
+      - name: Suspend
+        key: C-z
+        command: suspend-client
+      - separator: true
+      - name: Reload config
+        key: R
+        macro: reload-config
+      - name: Customize
+        key: C
+        command: customize-mode -Z
+  - separator: true
+  - name: Time
+    key: t
+    command: clock-mode
+  - name: Show messages
+    key: '~'
+    command: show-messages
+  - name: +Keys
+    key: '?'
+    command: list-keys -N
